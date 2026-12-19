@@ -1,4 +1,4 @@
-/* Comptes élèves (Firebase) : connexion par lien e-mail, Google ou Microsoft (Outlook de l'école).
+/* Comptes élèves (Firebase) : e-mail + mot de passe, Google, et Microsoft si activé (voir firebase-config.js).
    Sans configuration dans js/firebase-config.js, le site fonctionne en « mode local » (progression sur l'appareil).
    Données stockées : users/{uid} = { email, prefs } et users/{uid}/progress/{clé matière} = { p: JSON, u }. */
 const cfg = window.FIREBASE_CONFIG;
@@ -6,7 +6,7 @@ const V = "10.12.2";
 const emit = () => document.dispatchEvent(new Event("cloud-change"));
 window.Cloud = { enabled: false, user: null, queue() {}, savePrefs() {} };
 
-if (cfg && cfg.apiKey) {
+async function demarrer() {
   const [{ initializeApp }, A, F] = await Promise.all([
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),
     import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`),
@@ -16,70 +16,79 @@ if (cfg && cfg.apiKey) {
   const auth = A.getAuth(app); auth.languageCode = "fr";
   const db = F.getFirestore(app);
   const timers = {};
+  let sortie = false; // déconnexion ou suppression en cours : on attend la fin avant de changer de page
   const progDoc = (uid, s) => F.doc(db, "users", uid, "progress", SUBJECTS[s].sk);
 
-  async function popup(provider) {
-    try { await A.signInWithPopup(auth, provider); }
-    catch (e) {
-      if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") return A.signInWithRedirect(auth, provider);
-      throw e;
-    }
-  }
+  /* renvoie true si l'enregistrement en ligne a réussi */
   function push(s, P) {
-    const u = Cloud.user; if (!u) return;
-    return F.setDoc(progDoc(u.uid, s), { p: JSON.stringify(P), u: F.serverTimestamp() }).catch(e => console.warn("sync", e));
+    const u = Cloud.user; if (!u) return Promise.resolve(false);
+    return F.setDoc(progDoc(u.uid, s), { p: JSON.stringify(P), u: F.serverTimestamp() }).then(() => true, e => { console.warn("sync", e); return false; });
   }
-  function flush() { for (const s in timers) { clearTimeout(timers[s].t); push(s, timers[s].P); delete timers[s]; } }
+  function flush() {
+    const L = Object.keys(timers).map(s => { clearTimeout(timers[s].t); const r = push(s, timers[s].P); delete timers[s]; return r; });
+    return Promise.all(L);
+  }
+  const attendre = (p, ms) => Promise.race([p, new Promise(ok => setTimeout(() => ok(null), ms))]);
 
   Object.assign(window.Cloud, {
     enabled: true,
-    signInGoogle: () => popup(new A.GoogleAuthProvider()),
-    signInMicrosoft: () => { const p = new A.OAuthProvider("microsoft.com"); p.setCustomParameters({ prompt: "select_account" }); return popup(p); },
-    async sendLink(email) {
-      await A.sendSignInLinkToEmail(auth, email, { url: location.origin + location.pathname, handleCodeInApp: true });
-      try { localStorage.setItem("emailForSignIn", email); } catch (e) {}
+    signInGoogle: () => A.signInWithPopup(auth, new A.GoogleAuthProvider()),
+    signInMicrosoft: () => { const p = new A.OAuthProvider("microsoft.com"); p.setCustomParameters({ prompt: "select_account" }); return A.signInWithPopup(auth, p); },
+    signIn: (email, mdp) => A.signInWithEmailAndPassword(auth, email, mdp),
+    signUp: (email, mdp) => A.createUserWithEmailAndPassword(auth, email, mdp),
+    resetPassword: email => A.sendPasswordResetEmail(auth, email),
+    async signOut() {
+      sortie = true;
+      /* tout est bien en ligne → on efface la copie de cet appareil (ordinateur partagé) ; sinon on la garde pour la prochaine connexion */
+      const r = await attendre(flush(), 5000);
+      if (r && r.every(Boolean)) Store.effacerLocal();
+      await A.signOut(auth);
+      Acces.retenir(null); Acces.versConnexion();
     },
-    signOut: () => { flush(); return A.signOut(auth); },
-    queue(s, P) { if (timers[s]) clearTimeout(timers[s].t); timers[s] = { P, t: setTimeout(() => { push(s, P); delete timers[s]; }, 1500) }; },
+    queue(s, P) { if (timers[s]) clearTimeout(timers[s].t); timers[s] = { P, t: setTimeout(() => { delete timers[s]; push(s, P); }, 1500) }; },
     savePrefs(p) { const u = Cloud.user; if (u) F.setDoc(F.doc(db, "users", u.uid), { prefs: p, email: u.email || null, u: F.serverTimestamp() }, { merge: true }).catch(e => console.warn(e)); },
-    async deleteData() {
+    /* supprime les données puis le compte lui-même */
+    async deleteAccount() {
       const u = Cloud.user; if (!u) return;
+      for (const s in timers) { clearTimeout(timers[s].t); delete timers[s]; }
       await Promise.all(Object.keys(SUBJECTS).map(s => F.deleteDoc(progDoc(u.uid, s))));
       await F.deleteDoc(F.doc(db, "users", u.uid));
+      Store.effacerLocal(); sortie = true;
+      let complet = true;
+      try { await A.deleteUser(u); } catch (e) { complet = false; await A.signOut(auth); }
+      Acces.retenir(null);
+      return complet;
     }
   });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
 
-  /* retour depuis le lien reçu par e-mail */
-  if (A.isSignInWithEmailLink(auth, location.href)) {
-    let email = null; try { email = localStorage.getItem("emailForSignIn"); } catch (e) {}
-    if (!email) email = prompt("Confirme ton adresse e-mail pour terminer la connexion :");
-    if (email) {
-      try { await A.signInWithEmailLink(auth, email, location.href); try { localStorage.removeItem("emailForSignIn"); } catch (e) {} }
-      catch (e) { alert("Ce lien de connexion a expiré ou a déjà servi. Demande-en un nouveau."); }
-    }
-    history.replaceState(null, "", location.pathname + location.hash);
-  }
-
   A.onAuthStateChanged(auth, async u => {
+    if (sortie) return;
+    if (!u) { Cloud.user = null; Acces.retenir(null); if (!Acces.surConnexion) return Acces.versConnexion(); return emit(); }
+    Acces.retenir(u.uid);
+    if (Acces.surConnexion) return Acces.versSite();
+    /* un autre compte s'est connecté entre-temps : on recharge pour lire SES données */
+    if (Acces.stockage && Acces.uid !== u.uid) return location.reload();
     Cloud.user = u;
-    if (u) {
-      /* on fusionne la progression de l'appareil et celle du compte, puis on renvoie le résultat */
-      await Promise.all(Object.keys(SUBJECTS).map(async s => {
-        try {
-          const snap = await F.getDoc(progDoc(u.uid, s));
-          const local = Store.get(s); const hadLocal = Object.keys(local.it).length > 0;
-          if (snap.exists()) Store.mergeRemote(s, JSON.parse(snap.data().p));
-          if (hadLocal) push(s, Store.get(s));
-        } catch (e) { console.warn("lecture", s, e); }
-      }));
+    /* on fusionne la progression de ce compte sur l'appareil et en ligne, puis on renvoie ce qui a changé */
+    await Promise.all(Object.keys(SUBJECTS).map(async s => {
       try {
-        const us = await F.getDoc(F.doc(db, "users", u.uid));
-        const rp = us.exists() && us.data().prefs;
-        if (rp && (rp.u || 0) >= (Store.prefs().u || 0)) Store.setPrefs(rp, true); else Cloud.savePrefs(Store.prefs());
-      } catch (e) { console.warn(e); }
-    }
+        const snap = await F.getDoc(progDoc(u.uid, s));
+        const avant = snap.exists() ? snap.data().p : null;
+        if (avant) Store.mergeRemote(s, JSON.parse(avant));
+        const P = Store.get(s);
+        if (Object.keys(P.it).length && JSON.stringify(P) !== avant) push(s, P);
+      } catch (e) { console.warn("lecture", s, e); }
+    }));
+    try {
+      const us = await F.getDoc(F.doc(db, "users", u.uid));
+      const rp = us.exists() && us.data().prefs;
+      if (rp && (rp.u || 0) >= (Store.prefs().u || 0)) Store.setPrefs(rp, true); else Cloud.savePrefs(Store.prefs());
+    } catch (e) { console.warn(e); }
     emit();
   });
+}
+if (cfg && cfg.apiKey) {
+  try { await demarrer(); } catch (e) { console.warn("comptes", e); window.Cloud.erreur = true; }
 }
 emit();

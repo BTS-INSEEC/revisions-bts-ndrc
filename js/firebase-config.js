@@ -1,4 +1,8 @@
 /* Colle ici le bloc « firebaseConfig » donné par la console Firebase (Paramètres du projet → Vos applications → Web).
    Ces clés sont publiques par nature : la sécurité vient des règles Firestore (firestore.rules).
-   Tant que c'est null, le site marche en « mode local » (sans comptes). */
+   Tant que c'est null, le site marche en « mode local » (sans comptes).
+   Dès que c'est rempli, il faut se connecter pour accéder au site (voir js/acces.js). */
 window.FIREBASE_CONFIG = null;
+
+/* Boutons affichés sur la page de connexion. N'active ici que ce qui est activé dans Firebase. */
+window.CONNEXIONS = { email: true, google: true, microsoft: false };

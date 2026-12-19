@@ -442,7 +442,7 @@ const Engine = (() => {
   function saveState() {
     if (!Store.storageOK()) return `<b class="ko-t">⚠️ Ton navigateur bloque l'enregistrement : ouvre le site dans Safari ou Chrome (pas depuis WhatsApp/Instagram), ou connecte-toi.</b>`;
     if (window.Cloud && Cloud.user) return `☁️ Progression synchronisée avec ton compte (${esc(Cloud.user.email || "connecté·e")}).`;
-    return `Progression enregistrée sur cet appareil. <a class="link" href="./#compte">Se connecter</a> pour la retrouver partout.`;
+    return window.Acces && Acces.actif ? "Connexion à ton compte…" : "Progression enregistrée sur cet appareil.";
   }
 
   /* point d'entrée d'une page matière */

@@ -1,0 +1,13 @@
+.cnx{max-width:460px;margin:0 auto;padding:32px 16px 48px}
+.chero{display:block}
+.cnx h2{font-size:20px}
+.cnx [hidden]{display:none!important}
+.cnx label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.cnx input{width:100%;font:inherit;border:1px solid var(--mut);border-radius:14px;padding:12px;background:var(--bg);color:var(--ink)}
+.cnx input:focus-visible,.cnx button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.ou{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13.5px;margin-top:18px}
+.ou:before,.ou:after{content:"";flex:1;height:1px;background:var(--line)}
+.aide{font-size:13px;color:var(--mut);margin:6px 0 0}
+.cmsg{margin:12px 0 0;font-size:14.5px}.cmsg:empty{display:none}
+.cmsg.ok,.cmsg.ko{border-radius:12px;padding:10px 12px}.cmsg.ok{background:var(--okb)}.cmsg.ko{background:var(--kob)}
+.cliens{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px}

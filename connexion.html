@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Connexion — Mes révisions BTS NDRC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/matiere.css">
+<link rel="stylesheet" href="css/connexion.css">
+<script src="js/firebase-config.js"></script>
+<script src="js/acces.js"></script>
+</head>
+<body>
+<main class="cnx">
+<header class="hero chero">
+<div><div class="kicker">BTS NDRC</div>
+<h1>Mes révisions <span>20/20</span></h1>
+<p class="sub">Quiz, flashcards et cas corrigés pour les 6 matières. Ton compte garde ta progression sur tous tes appareils.</p></div>
+</header>
+<p class="card mut" id="attente" role="status">Chargement…</p>
+<section class="card" id="boite" hidden>
+<h2 id="titre">Connexion</h2>
+<button type="button" class="btn ghost" id="gg">Continuer avec Google</button>
+<button type="button" class="btn ghost" id="ms">Continuer avec Microsoft (compte école)</button>
+<div class="ou" id="ou">ou avec ton e-mail</div>
+<form id="form">
+<label for="em">Adresse e-mail</label>
+<input type="email" id="em" required autocomplete="email">
+<label for="mdp">Mot de passe</label>
+<input type="password" id="mdp" required>
+<p class="aide" id="aide">8 caractères minimum. N'utilise pas le mot de passe de ta boîte mail.</p>
+<button class="btn" type="submit" id="ok">Se connecter</button>
+</form>
+<p class="cmsg" id="msg" role="alert"></p>
+<div class="cliens"><button type="button" class="link" id="bascule">Créer un compte</button><button type="button" class="link" id="oubli">Mot de passe oublié ?</button></div>
+</section>
+<p class="foot">On enregistre seulement ton e-mail, tes préférences et tes scores. Tu peux tout supprimer depuis l'accueil.</p>
+</main>
+<script src="js/store.js"></script>
+<script src="js/connexion.js"></script>
+<script type="module" src="js/cloud.js"></script>
+</body>
+</html>

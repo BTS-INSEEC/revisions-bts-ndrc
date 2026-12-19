@@ -8,6 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/matiere.css">
 <link rel="stylesheet" href="css/accueil.css">
+<script src="js/firebase-config.js"></script>
+<script src="js/acces.js"></script>
 </head>
 <body>
 <main id="home">
@@ -47,7 +49,7 @@
 
 <h2 class="sec">Sauvegarde</h2>
 <div class="card" id="backup">
-<p class="mut">Pour changer d'appareil sans compte, ou reprendre ta progression de l'ancien site : copie ton code ici, colle-le sur l'autre appareil.</p>
+<p class="mut">Pour changer d'appareil sans compte : copie ton code ici, colle-le sur l'autre appareil.</p>
 <div class="row"><button class="btn ghost" id="exp">Copier mon code</button><button class="btn ghost" id="imp">Coller un code</button></div>
 <p class="foot" id="savestate"></p>
 </div>
@@ -57,7 +59,6 @@
 <script>
 /*EVALS*/const EVALS=[{"d": "2026-12-18", "e": "2026-12-18", "s": "arc", "t": "Présentation orale"}, {"d": "2026-12-18", "e": "2026-12-18", "s": "cejm", "t": "Devoir maison à rendre"}, {"d": "2027-02-03", "e": "2027-02-05", "s": "gen", "t": "BTS blanc"}, {"d": "2027-06-02", "e": "2027-06-04", "s": "gen", "t": "BTS blanc"}, {"d": "2027-06-16", "e": "2027-06-18", "s": "gen", "t": "BTS blanc"}, {"d": "2027-12-01", "e": "2027-12-03", "s": "gen", "t": "BTS blanc"}, {"d": "2027-12-15", "e": "2027-12-17", "s": "gen", "t": "BTS blanc"}, {"d": "2028-03-01", "e": "2028-03-03", "s": "gen", "t": "BTS blanc"}, {"d": "2028-04-05", "e": "2028-04-07", "s": "gen", "t": "BTS blanc"}, {"d": "2028-05-15", "e": "2028-05-19", "s": "gen", "t": "Épreuves du BTS (national)"}];/*END*/
 </script>
-<script src="js/firebase-config.js"></script>
 <script src="js/store.js"></script>
 <script src="js/calc.js"></script>
 <script src="js/engine.js"></script>

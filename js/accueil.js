@@ -67,22 +67,17 @@
   function renderAccount() {
     const box = $("#compte"); const C = window.Cloud;
     if (!C) { box.innerHTML = `<p class="mut">Chargement du compte…</p>`; return; }
-    if (!C.enabled) { box.innerHTML = `<div class="tag">Mon compte</div><p class="mut">Les comptes élèves ne sont pas encore activés. Ta progression est enregistrée sur cet appareil : pense à copier ton code de sauvegarde (en bas de page).</p>`; return; }
-    if (C.user) {
-      box.innerHTML = `<div class="acrow"><div><div class="tag">Mon compte</div><b>${esc(C.user.email || C.user.displayName || "Connecté·e")}</b><p class="mut small">☁️ Ta progression est synchronisée sur tous tes appareils.</p></div><button class="btn ghost sm" id="out">Se déconnecter</button></div><button class="link" id="del">Supprimer mes données</button>`;
-      $("#out").onclick = () => C.signOut();
-      $("#del").onclick = () => { if (confirm("Supprimer définitivement ta progression enregistrée dans ton compte ? (celle de cet appareil reste)")) C.deleteData().then(() => alert("Tes données en ligne ont été supprimées.")); };
-      return;
-    }
-    box.innerHTML = `<div class="tag">Mon compte</div><p class="mut small">Connecte-toi pour retrouver ta progression sur ton téléphone et ton ordinateur.</p>
-      <button class="btn ms" id="ms">Continuer avec Outlook / Microsoft (compte école)</button>
-      <button class="btn ghost" id="gg">Continuer avec Google</button>
-      <form id="lk" class="lk"><input type="email" id="em" required placeholder="ton.adresse@mail.com" autocomplete="email"><button class="btn ghost" type="submit">Recevoir un lien</button></form>
-      <p class="mut small" id="am"></p>`;
-    const err = e => { const m = { "auth/popup-closed-by-user": "Fenêtre fermée avant la fin.", "auth/account-exists-with-different-credential": "Cette adresse est déjà liée à une autre méthode de connexion : utilise celle-là.", "auth/unauthorized-domain": "Ce site n'est pas encore autorisé dans Firebase.", "auth/admin-restricted-operation": "Ton école bloque cette connexion : utilise le lien par e-mail." }; $("#am").textContent = m[e.code] || ("Connexion impossible (" + (e.code || e.message) + ")."); };
-    $("#ms").onclick = () => C.signInMicrosoft().catch(err);
-    $("#gg").onclick = () => C.signInGoogle().catch(err);
-    $("#lk").onsubmit = ev => { ev.preventDefault(); const em = $("#em").value.trim(); C.sendLink(em).then(() => { $("#am").textContent = "📬 Lien envoyé à " + em + ". Ouvre-le sur cet appareil (pense aux spams)."; }).catch(err); };
+    if (!C.enabled && !C.erreur) { box.innerHTML = `<div class="tag">Mon compte</div><p class="mut">Les comptes élèves ne sont pas encore activés. Ta progression est enregistrée sur cet appareil : pense à copier ton code de sauvegarde (en bas de page).</p>`; return; }
+    if (!C.user) { box.innerHTML = `<p class="mut">${C.erreur ? "Connexion à ton compte impossible pour le moment." : "Chargement du compte…"}</p>`; return; }
+    box.innerHTML = `<div class="acrow"><div><div class="tag">Mon compte</div><b>${esc(C.user.email || C.user.displayName || "Connecté·e")}</b><p class="mut small">☁️ Ta progression est synchronisée sur tous tes appareils.</p></div><button class="btn ghost sm" id="out">Se déconnecter</button></div><button class="link" id="del">Supprimer mon compte</button>`;
+    $("#out").onclick = ev => { ev.target.disabled = true; C.signOut().catch(() => { alert("Déconnexion impossible. Réessaie."); location.reload(); }); };
+    $("#del").onclick = () => {
+      if (!confirm("Supprimer définitivement ton compte et toute ta progression ?")) return;
+      C.deleteAccount().then(complet => {
+        alert(complet ? "Ton compte et tes données ont été supprimés." : "Ta progression a été supprimée. Pour supprimer aussi ton adresse e-mail, reconnecte-toi puis clique à nouveau sur « Supprimer mon compte ».");
+        Acces.versConnexion();
+      }).catch(() => alert("La suppression n'a pas abouti. Vérifie ton internet et réessaie."));
+    };
   }
 
   /* ---------- préférences ---------- */
@@ -120,6 +115,7 @@
     catch (e) { alert(e.message || "Code invalide."); }
   };
 
+  if (window.Acces && Acces.actif) { $("#backup").hidden = true; $("#backup").previousElementSibling.hidden = true; }
   function renderAll() { renderAccount(); renderDaily(); renderSubjects(); renderPrefs(); $("#savestate").innerHTML = Engine.saveState(); }
   document.addEventListener("cloud-change", renderAll);
   renderEvals(); renderAll(); loadAll();

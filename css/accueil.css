@@ -1,6 +1,7 @@
 #home{max-width:760px;margin:0 auto;padding:16px 16px 48px}
 .hh{display:block}
 .small{font-size:13.5px}
+#home [hidden]{display:none!important}
 .acct .btn{margin-top:8px}.btn.ms{background:#2f5bea}.btn.sm{width:auto;margin:0;padding:9px 14px;font-size:14px}
 .acrow{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .lk{display:flex;gap:8px;margin-top:8px}.lk input{flex:1;min-width:0;font:inherit;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg);color:var(--ink)}.lk .btn{width:auto;margin:0;flex:none}

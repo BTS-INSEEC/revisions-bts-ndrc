@@ -24,13 +24,15 @@ const Store = (() => {
   let storageOK = true;
   try { const t = "__t"; localStorage.setItem(t, "1"); localStorage.removeItem(t); } catch (e) { storageOK = false; }
   const cache = {};
+  /* chaque compte a son propre rangement sur l'appareil : deux élèves sur le même ordinateur ne se mélangent pas */
+  const UID = window.Acces && Acces.uid; const rang = key => UID ? key + "@" + UID : key;
 
   const pad = n => String(n).padStart(2, "0");
   const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); };
   const today = () => { const s = todayStr(); return Math.floor(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5); };
 
-  function read(key) { try { return JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return null; } }
-  function write(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { storageOK = false; } }
+  function read(key) { try { return JSON.parse(localStorage.getItem(rang(key)) || "null"); } catch (e) { return null; } }
+  function write(key, v) { try { localStorage.setItem(rang(key), JSON.stringify(v)); } catch (e) { storageOK = false; } }
 
   function get(s) {
     if (!cache[s]) {
@@ -154,7 +156,13 @@ const Store = (() => {
     if (!fromCloud && window.Cloud && Cloud.user) Cloud.savePrefs(PR);
   }
 
-  /* ---------- sauvegarde par code (changer d'appareil, ou reprendre l'ancien site) ---------- */
+  /* efface de cet appareil les données du compte connecté */
+  function effacerLocal() {
+    try { Object.values(SUBJECTS).map(x => x.sk).concat(PK).forEach(k => localStorage.removeItem(rang(k))); } catch (e) {}
+    Object.keys(cache).forEach(k => delete cache[k]); PR = null;
+  }
+
+  /* ---------- sauvegarde par code (changer d'appareil sans compte) ---------- */
   function exportCode() {
     const p = {}; Object.keys(SUBJECTS).forEach(s => { const P = get(s); if (Object.keys(P.it).length || Object.keys(P.best || {}).length) p[SUBJECTS[s].sk] = P; });
     const json = JSON.stringify({ v: 1, p, prefs: prefs() });
@@ -169,5 +177,5 @@ const Store = (() => {
     return n;
   }
 
-  return { get, save, mark, items, due, box, dailyQueue, mastery, mergeRemote, mergeP, prefs, setPrefs, exportCode, importCode, shuffle, today, storageOK: () => storageOK, INT };
+  return { get, save, mark, items, due, box, dailyQueue, mastery, mergeRemote, mergeP, prefs, setPrefs, exportCode, importCode, effacerLocal, shuffle, today, storageOK: () => storageOK, INT };
 })();
