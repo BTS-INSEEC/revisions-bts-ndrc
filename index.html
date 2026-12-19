@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BTS NDRC — Mes révisions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/matiere.css">
+<link rel="stylesheet" href="css/accueil.css">
+</head>
+<body>
+<main id="home">
+<header class="hero hh">
+<div><div class="kicker">BTS NDRC · 1re année</div>
+<h1>Mes révisions <span>20/20</span></h1>
+<p class="sub">Les 6 matières en un seul endroit, mises à jour chaque soir avec les nouveaux cours.</p></div>
+</header>
+
+<section id="compte" class="card acct"></section>
+
+<button class="today" id="dailyAll" disabled><span class="ti">📅</span><span><b>Révisions du jour</b><small id="dailyTxt">Chargement…</small></span><span class="tgo">Commencer →</span></button>
+<button class="card list mixall" id="mixAll" disabled><b>🔀 Mélange toutes matières</b><small>20 questions de matières et chapitres différents, pour s'entraîner à passer de l'un à l'autre</small></button>
+
+<h2 class="sec">Prochaines évaluations</h2>
+<div class="ev" id="ev"></div>
+<button class="link" id="more" hidden>Voir toutes les dates</button>
+
+<h2 class="sec">Matières professionnelles</h2>
+<div class="sgrid" id="pro"></div>
+<h2 class="sec">Matières générales</h2>
+<div class="sgrid" id="gen"></div>
+
+<h2 class="sec" id="prefs">Mes façons de réviser</h2>
+<div class="card" id="prefbox"></div>
+
+<h2 class="sec">Ce que dit la recherche</h2>
+<div class="card tips">
+<ul>
+<li><b>Se tester plutôt que relire</b> : chercher la réponse dans sa mémoire ancre bien mieux que relire ses fiches (effet test).</li>
+<li><b>Espacer</b> : un peu chaque jour vaut mieux que tout la veille. Les « Révisions du jour » te proposent chaque notion au bon moment.</li>
+<li><b>Mélanger</b> les chapitres et les matières, comme le jour de l'examen.</li>
+<li><b>Dire si tu es sûr·e</b> : une erreur faite avec assurance, une fois corrigée, se retient particulièrement bien.</li>
+<li><b>Se demander pourquoi</b>, et expliquer avec ses mots : c'est ce que fait la page blanche.</li>
+</ul>
+</div>
+
+<h2 class="sec">Sauvegarde</h2>
+<div class="card" id="backup">
+<p class="mut">Pour changer d'appareil sans compte, ou reprendre ta progression de l'ancien site : copie ton code ici, colle-le sur l'autre appareil.</p>
+<div class="row"><button class="btn ghost" id="exp">Copier mon code</button><button class="btn ghost" id="imp">Coller un code</button></div>
+<p class="foot" id="savestate"></p>
+</div>
+</main>
+<div id="app" hidden></div>
+
+<script>
+/*EVALS*/const EVALS=[{"d": "2026-12-18", "e": "2026-12-18", "s": "arc", "t": "Présentation orale"}, {"d": "2026-12-18", "e": "2026-12-18", "s": "cejm", "t": "Devoir maison à rendre"}, {"d": "2027-02-03", "e": "2027-02-05", "s": "gen", "t": "BTS blanc"}, {"d": "2027-06-02", "e": "2027-06-04", "s": "gen", "t": "BTS blanc"}, {"d": "2027-06-16", "e": "2027-06-18", "s": "gen", "t": "BTS blanc"}, {"d": "2027-12-01", "e": "2027-12-03", "s": "gen", "t": "BTS blanc"}, {"d": "2027-12-15", "e": "2027-12-17", "s": "gen", "t": "BTS blanc"}, {"d": "2028-03-01", "e": "2028-03-03", "s": "gen", "t": "BTS blanc"}, {"d": "2028-04-05", "e": "2028-04-07", "s": "gen", "t": "BTS blanc"}, {"d": "2028-05-15", "e": "2028-05-19", "s": "gen", "t": "Épreuves du BTS (national)"}];/*END*/
+</script>
+<script src="js/firebase-config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/accueil.js"></script>
+<script type="module" src="js/cloud.js"></script>
+</body>
+</html>

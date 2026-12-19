@@ -1,0 +1,22 @@
+name: Vérifier les données
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Contrôles (qualité + progression)
+        env:
+          FORBIDDEN_WORDS: ${{ secrets.FORBIDDEN_WORDS }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then BASE="origin/${{ github.base_ref }}"; else BASE="${{ github.event.before }}"; fi
+          git cat-file -e "$BASE" 2>/dev/null || BASE=""
+          node scripts/check-data.mjs ${BASE:+--base "$BASE"}
