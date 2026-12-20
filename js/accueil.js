@@ -69,7 +69,7 @@
     if (!C) { box.innerHTML = `<p class="mut">Chargement du compte…</p>`; return; }
     if (!C.enabled && !C.erreur) { box.innerHTML = `<div class="tag">Mon compte</div><p class="mut">Les comptes élèves ne sont pas encore activés. Ta progression est enregistrée sur cet appareil : pense à copier ton code de sauvegarde (en bas de page).</p>`; return; }
     if (!C.user) { box.innerHTML = `<p class="mut">${C.erreur ? "Connexion à ton compte impossible pour le moment." : "Chargement du compte…"}</p>`; return; }
-    box.innerHTML = `<div class="acrow"><div><div class="tag">Mon compte</div><b>${esc(C.user.email || C.user.displayName || "Connecté·e")}</b><p class="mut small">☁️ Ta progression est synchronisée sur tous tes appareils.</p></div><button class="btn ghost sm" id="out">Se déconnecter</button></div><button class="link" id="del">Supprimer mon compte</button>`;
+    box.innerHTML = `<div class="acrow"><div><div class="tag">Mon compte</div><b>${esc(C.user.email || C.user.displayName || "Connecté·e")}</b><p class="mut small">${C.syncKO ? "⚠️ La sauvegarde en ligne ne marche pas pour le moment. Ta progression reste sur cet appareil." : "☁️ Ta progression est synchronisée sur tous tes appareils."}</p></div><button class="btn ghost sm" id="out">Se déconnecter</button></div><button class="link" id="del">Supprimer mon compte</button>`;
     $("#out").onclick = ev => { ev.target.disabled = true; C.signOut().catch(() => { alert("Déconnexion impossible. Réessaie."); location.reload(); }); };
     $("#del").onclick = () => {
       if (!confirm("Supprimer définitivement ton compte et toute ta progression ?")) return;
@@ -118,6 +118,7 @@
   if (window.Acces && Acces.actif) { $("#backup").hidden = true; $("#backup").previousElementSibling.hidden = true; }
   function renderAll() { renderAccount(); renderDaily(); renderSubjects(); renderPrefs(); $("#savestate").innerHTML = Engine.saveState(); }
   document.addEventListener("cloud-change", renderAll);
+  document.addEventListener("cloud-etat", renderAccount);
   renderEvals(); renderAll(); loadAll();
   if (location.hash === "#prefs" || location.hash === "#compte") setTimeout(() => { const el = $(location.hash); if (el) el.scrollIntoView(); }, 300);
 })();

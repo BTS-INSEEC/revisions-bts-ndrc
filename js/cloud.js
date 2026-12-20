@@ -19,10 +19,12 @@ async function demarrer() {
   let sortie = false; // déconnexion ou suppression en cours : on attend la fin avant de changer de page
   const progDoc = (uid, s) => F.doc(db, "users", uid, "progress", SUBJECTS[s].sk);
 
+  /* signale à l'écran une sauvegarde en ligne qui échoue, ou qui remarche */
+  function etat(ko) { if (!!Cloud.syncKO !== ko) { Cloud.syncKO = ko; document.dispatchEvent(new Event("cloud-etat")); } }
   /* renvoie true si l'enregistrement en ligne a réussi */
   function push(s, P) {
     const u = Cloud.user; if (!u) return Promise.resolve(false);
-    return F.setDoc(progDoc(u.uid, s), { p: JSON.stringify(P), u: F.serverTimestamp() }).then(() => true, e => { console.warn("sync", e); return false; });
+    return F.setDoc(progDoc(u.uid, s), { p: JSON.stringify(P), u: F.serverTimestamp() }).then(() => { etat(false); return true; }, e => { console.warn("sync", e); etat(true); return false; });
   }
   function flush() {
     const L = Object.keys(timers).map(s => { clearTimeout(timers[s].t); const r = push(s, timers[s].P); delete timers[s]; return r; });
@@ -78,7 +80,7 @@ async function demarrer() {
         if (avant) Store.mergeRemote(s, JSON.parse(avant));
         const P = Store.get(s);
         if (Object.keys(P.it).length && JSON.stringify(P) !== avant) push(s, P);
-      } catch (e) { console.warn("lecture", s, e); }
+      } catch (e) { console.warn("lecture", s, e); etat(true); }
     }));
     try {
       const us = await F.getDoc(F.doc(db, "users", u.uid));
