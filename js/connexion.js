@@ -1,8 +1,9 @@
-/* Page de connexion : se connecter, créer un compte, mot de passe oublié. */
+/* Page de connexion, sans mot de passe : Google, ou un lien reçu par e-mail. */
 (() => {
   const $ = s => document.querySelector(s);
   const C = Object.assign({ email: true, google: true, microsoft: false }, window.CONNEXIONS);
-  let creation = false;
+  const KEY = "email-connexion"; // adresse qui a demandé le lien, pour ne pas la redemander au retour
+  let retour = false; // true quand on arrive depuis le lien reçu par e-mail
   const MSG = {
     "auth/popup-closed-by-user": "Fenêtre fermée avant la fin. Réessaie.",
     "auth/cancelled-popup-request": "Fenêtre fermée avant la fin. Réessaie.",
@@ -10,50 +11,59 @@
     "auth/operation-not-supported-in-this-environment": "Ouvre le site dans Safari ou Chrome (pas depuis WhatsApp ou Instagram).",
     "auth/account-exists-with-different-credential": "Cette adresse est déjà liée à une autre façon de se connecter : utilise celle-là.",
     "auth/unauthorized-domain": "Ce site n'est pas encore autorisé dans Firebase.",
+    "auth/unauthorized-continue-uri": "Ce site n'est pas encore autorisé dans Firebase.",
     "auth/admin-restricted-operation": "Cette connexion est bloquée. Utilise une autre méthode.",
-    "auth/operation-not-allowed": "Cette méthode de connexion n'est pas activée dans Firebase.",
-    "auth/invalid-credential": "E-mail ou mot de passe incorrect.",
-    "auth/wrong-password": "E-mail ou mot de passe incorrect.",
-    "auth/user-not-found": "E-mail ou mot de passe incorrect.",
-    "auth/invalid-email": "Cette adresse e-mail n'est pas valide.",
-    "auth/email-already-in-use": "Un compte existe déjà avec cette adresse : connecte-toi.",
-    "auth/weak-password": "Choisis un mot de passe d'au moins 8 caractères.",
+    "auth/operation-not-allowed": "La connexion par e-mail n'est pas encore activée. Utilise Google.",
+    "auth/quota-exceeded": "Trop de liens ont été envoyés aujourd'hui. Utilise Google, ou réessaie demain.",
+    "auth/invalid-email": retourMail,
+    "auth/invalid-action-code": "Ce lien a expiré ou a déjà servi. Demandes-en un nouveau.",
+    "auth/expired-action-code": "Ce lien a expiré. Demandes-en un nouveau.",
     "auth/too-many-requests": "Trop d'essais. Attends quelques minutes.",
     "auth/network-request-failed": "Pas de connexion internet."
   };
+  function retourMail() { return retour ? "Ce n'est pas l'adresse qui a reçu le lien. Vérifie-la." : "Cette adresse e-mail n'est pas valide."; }
   const dire = (t, ok) => { const m = $("#msg"); m.textContent = t; m.className = "cmsg" + (t ? ok ? " ok" : " ko" : ""); };
-  const err = e => { occupe(false); dire(MSG[e.code] || "Connexion impossible (" + (e.code || e.message) + ")."); };
   const occupe = o => document.querySelectorAll("#boite button").forEach(b => b.disabled = o);
+  const err = e => { occupe(false); const m = MSG[e.code]; dire((typeof m === "function" ? m() : m) || "Connexion impossible (" + (e.code || e.message) + ")."); };
+  const memo = v => { try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) {} };
+  const lire = () => { try { return localStorage.getItem(KEY); } catch (e) { return null; } };
 
-  function mode(c) {
-    creation = c; dire("");
-    $("#titre").textContent = c ? "Créer mon compte" : "Connexion";
-    $("#ok").textContent = c ? "Créer mon compte" : "Se connecter";
-    $("#bascule").textContent = c ? "J'ai déjà un compte" : "Créer un compte";
-    $("#oubli").hidden = c; $("#aide").hidden = !c;
-    $("#mdp").autocomplete = c ? "new-password" : "current-password";
+  function afficher() {
+    $("#gg").hidden = retour || !C.google; $("#ms").hidden = retour || !C.microsoft; $("#form").hidden = !C.email;
+    $("#ou").hidden = retour || !(C.email && (C.google || C.microsoft));
+    $("#titre").textContent = retour ? "Confirme ton adresse" : "Connexion";
+    $("#aide").textContent = retour ? "Écris l'adresse qui a reçu le lien, pour terminer la connexion." : "Tu reçois un lien par e-mail : clique dessus et tu es connecté·e, sans mot de passe.";
+    $("#ok").textContent = retour ? "Me connecter" : "Recevoir mon lien";
   }
-  $("#gg").hidden = !C.google; $("#ms").hidden = !C.microsoft; $("#form").hidden = !C.email; $("#bascule").hidden = !C.email;
-  $("#ou").hidden = !(C.email && (C.google || C.microsoft));
-  $("#bascule").onclick = () => mode(!creation);
+  function terminer(em) {
+    occupe(true); dire("Connexion en cours…", true);
+    Cloud.finishLink(em).then(() => memo(null), e => {
+      /* lien périmé : on revient au formulaire pour en demander un autre */
+      if (/action-code/.test(e.code || "")) { retour = false; memo(null); afficher(); }
+      err(e);
+    });
+  }
   $("#gg").onclick = () => { dire(""); Cloud.signInGoogle().catch(err); };
   $("#ms").onclick = () => { dire(""); Cloud.signInMicrosoft().catch(err); };
   $("#form").onsubmit = ev => {
-    ev.preventDefault(); const em = $("#em").value.trim(), m = $("#mdp").value;
-    if (creation && m.length < 8) return dire(MSG["auth/weak-password"]);
+    ev.preventDefault(); const em = $("#em").value.trim();
+    if (retour) return terminer(em);
     dire(""); occupe(true);
-    (creation ? Cloud.signUp(em, m) : Cloud.signIn(em, m)).catch(err);
+    const p = new URLSearchParams(location.search).get("page");
+    Cloud.sendLink(em, location.origin + location.pathname + (p ? "?page=" + encodeURIComponent(p) : "")).then(() => {
+      memo(em); occupe(false); $("#ok").textContent = "Renvoyer un lien";
+      dire("📬 Lien envoyé à " + em + ". Ouvre-le sur cet appareil, et regarde aussi dans les spams.", true);
+    }, err);
   };
-  $("#oubli").onclick = () => {
-    const em = $("#em").value.trim(); if (!em) { dire("Écris d'abord ton adresse e-mail."); return $("#em").focus(); }
-    const fait = () => dire("Si un compte existe pour " + em + ", tu vas recevoir un e-mail pour changer ton mot de passe (regarde aussi les spams).", true);
-    Cloud.resetPassword(em).then(fait, e => e.code === "auth/user-not-found" ? fait() : err(e));
-  };
-  mode(false); occupe(true);
+  afficher(); occupe(true);
   document.addEventListener("cloud-change", () => {
-    if (Cloud.enabled) { $("#boite").hidden = false; $("#attente").hidden = true; occupe(false); return; }
-    $("#attente").innerHTML = Cloud.erreur
-      ? "La connexion ne se charge pas. Vérifie ton internet, puis recharge la page."
-      : 'Les comptes élèves ne sont pas encore activés. <a class="link" href="./">Aller aux révisions</a>';
+    if (!Cloud.enabled) {
+      $("#attente").innerHTML = Cloud.erreur
+        ? "La connexion ne se charge pas. Vérifie ton internet, puis recharge la page."
+        : 'Les comptes élèves ne sont pas encore activés. <a class="link" href="./">Aller aux révisions</a>';
+      return;
+    }
+    $("#boite").hidden = false; $("#attente").hidden = true; occupe(false);
+    if (!retour && Cloud.isLink()) { retour = true; afficher(); const em = lire(); if (em) terminer(em); }
   });
 })();

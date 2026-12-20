@@ -1,4 +1,4 @@
-/* Comptes élèves (Firebase) : e-mail + mot de passe, Google, et Microsoft si activé (voir firebase-config.js).
+/* Comptes élèves (Firebase) : lien reçu par e-mail, Google, et Microsoft si activé (voir firebase-config.js).
    Sans configuration dans js/firebase-config.js, le site fonctionne en « mode local » (progression sur l'appareil).
    Données stockées : users/{uid} = { email, prefs } et users/{uid}/progress/{clé matière} = { p: JSON, u }. */
 const cfg = window.FIREBASE_CONFIG;
@@ -36,9 +36,9 @@ async function demarrer() {
     enabled: true,
     signInGoogle: () => A.signInWithPopup(auth, new A.GoogleAuthProvider()),
     signInMicrosoft: () => { const p = new A.OAuthProvider("microsoft.com"); p.setCustomParameters({ prompt: "select_account" }); return A.signInWithPopup(auth, p); },
-    signIn: (email, mdp) => A.signInWithEmailAndPassword(auth, email, mdp),
-    signUp: (email, mdp) => A.createUserWithEmailAndPassword(auth, email, mdp),
-    resetPassword: email => A.sendPasswordResetEmail(auth, email),
+    sendLink: (email, url) => A.sendSignInLinkToEmail(auth, email, { url, handleCodeInApp: true }),
+    isLink: () => A.isSignInWithEmailLink(auth, location.href),
+    finishLink: email => A.signInWithEmailLink(auth, email, location.href),
     async signOut() {
       sortie = true;
       /* tout est bien en ligne → on efface la copie de cet appareil (ordinateur partagé) ; sinon on la garde pour la prochaine connexion */

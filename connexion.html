@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Connexion — Mes révisions BTS NDRC</title>
+<script src="js/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/matiere.css">
@@ -12,6 +13,7 @@
 <script src="js/acces.js"></script>
 </head>
 <body>
+<div class="topbar etroit"><button class="theme" id="theme" type="button" role="switch" aria-checked="false" aria-label="Mode nuit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2z"/></svg></button></div>
 <main class="cnx">
 <header class="hero chero">
 <div><div class="kicker">BTS NDRC</div>
@@ -27,13 +29,10 @@
 <form id="form">
 <label for="em">Adresse e-mail</label>
 <input type="email" id="em" required autocomplete="email">
-<label for="mdp">Mot de passe</label>
-<input type="password" id="mdp" required>
-<p class="aide" id="aide">8 caractères minimum. N'utilise pas le mot de passe de ta boîte mail.</p>
-<button class="btn" type="submit" id="ok">Se connecter</button>
+<p class="aide" id="aide"></p>
+<button class="btn" type="submit" id="ok">Recevoir mon lien</button>
 </form>
 <p class="cmsg" id="msg" role="alert"></p>
-<div class="cliens"><button type="button" class="link" id="bascule">Créer un compte</button><button type="button" class="link" id="oubli">Mot de passe oublié ?</button></div>
 </section>
 <p class="foot">On enregistre seulement ton e-mail, tes préférences et tes scores. Tu peux tout supprimer depuis l'accueil.</p>
 </main>

@@ -14,8 +14,9 @@ Site statique : aucun outil à installer, aucune étape de compilation. Vercel (
 | `js/engine.js` | Le moteur des jeux (commun aux 6 matières) |
 | `js/store.js` | Progression, répétition espacée, préférences, sauvegarde par code |
 | `connexion.html`, `js/connexion.js` | Page de connexion (obligatoire dès que Firebase est configuré) |
+| `js/theme.js` | Bouton jour / nuit (en haut à droite) |
 | `js/acces.js` | Envoie vers la page de connexion si personne n'est connecté |
-| `js/cloud.js` | Comptes élèves (Firebase) : e-mail + mot de passe, Google, Microsoft |
+| `js/cloud.js` | Comptes élèves (Firebase) : lien par e-mail, Google, Microsoft |
 | `js/calc.js` | Exercices de calcul aux chiffres aléatoires |
 | `notes/` | Notes de cours déposées par les contributeurs, transformées ensuite en questions |
 | `scripts/check-data.mjs` | Vérifications automatiques (lancées par GitHub à chaque modification) |
@@ -46,12 +47,12 @@ La vérification GitHub (onglet *Actions*) bloque automatiquement une modificati
 
 ### 1. Firebase (comptes élèves) — gratuit
 1. [console.firebase.google.com](https://console.firebase.google.com) → *Ajouter un projet*.
-2. *Build → Authentication → Sign-in method* : activer **E-mail/Mot de passe** (sans l'option « lien envoyé par e-mail », limitée à 5 envois par jour en gratuit), puis **Google**. Microsoft est facultatif (voir plus bas) : une fois activé, passer `microsoft` à `true` dans `js/firebase-config.js`.
+2. *Build → Authentication → Sign-in method* : activer **E-mail/Mot de passe** AVEC l'option **Lien envoyé par e-mail** (5 liens par jour en formule Spark ; formule Blaze nécessaire au-delà), puis **Google**. Microsoft est facultatif (voir plus bas) : une fois activé, passer `microsoft` à `true` dans `js/firebase-config.js`.
 3. *Build → Firestore Database* → créer la base (région Europe, ex. `eur3`), puis onglet *Règles* : coller le contenu de `firestore.rules` et publier.
 4. *Paramètres du projet → Vos applications → Web* : copier le bloc `firebaseConfig` dans `js/firebase-config.js`.
 5. *Authentication → Paramètres → Domaines autorisés* : ajouter l'adresse Vercel du site (ex. `revisions-bts-ndrc-five.vercel.app`).
 
-**Connexion Microsoft (Outlook de l'école)** : sur [portal.azure.com](https://portal.azure.com) → *Inscriptions d'applications* → *Nouvelle inscription*, type de compte « comptes dans un annuaire organisationnel et comptes Microsoft personnels », URI de redirection = celle affichée par Firebase dans le fournisseur Microsoft. Copier l'ID d'application et un secret client dans Firebase. Si l'école bloque les applications externes, l'élève verra un message : il faudra l'accord du service informatique (la connexion par e-mail et mot de passe fonctionne en attendant).
+**Connexion Microsoft (Outlook de l'école)** : sur [portal.azure.com](https://portal.azure.com) → *Inscriptions d'applications* → *Nouvelle inscription*, type de compte « comptes dans un annuaire organisationnel et comptes Microsoft personnels », URI de redirection = celle affichée par Firebase dans le fournisseur Microsoft. Copier l'ID d'application et un secret client dans Firebase. Si l'école bloque les applications externes, l'élève verra un message : il faudra l'accord du service informatique (la connexion par lien e-mail fonctionne en attendant).
 
 > La page de connexion sépare les données de chaque élève. Elle ne cache pas les questions : les fichiers `data/` et ce dépôt restent publics.
 
